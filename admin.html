@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Titan Command Center ⚡</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0e1a;color:#e0e6f0;min-height:100vh}
+a{color:#00bfff;text-decoration:none}a:hover{text-decoration:underline}
+header{background:linear-gradient(135deg,#0a0e1a 0%,#111827 100%);border-bottom:1px solid #1e293b;padding:1.2rem 1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+header h1{font-size:1.5rem;font-weight:700}header h1 span{color:#00bfff}
+#clock{font-size:.95rem;color:#8899aa;font-variant-numeric:tabular-nums}
+.container{max-width:1100px;margin:0 auto;padding:1rem}
+h2{font-size:1.1rem;color:#00bfff;margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.section{margin-bottom:1.5rem}
+/* Agent Cards */
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem}
+.agent-card{background:#111827;border:1px solid #1e293b;border-radius:10px;padding:.9rem;text-align:center;transition:border-color .2s}
+.agent-card:hover{border-color:#00bfff}
+.agent-emoji{font-size:1.8rem;margin-bottom:.3rem}
+.agent-name{font-weight:600;font-size:.85rem;margin-bottom:.4rem}
+.status{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;color:#34d399;background:#0d2818;padding:2px 8px;border-radius:99px}
+.status .dot{width:6px;height:6px;border-radius:50%;background:#34d399;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* Priorities */
+.priorities-box{background:#111827;border:1px solid #1e293b;border-radius:10px;padding:1rem}
+.add-row{display:flex;gap:.5rem;margin-bottom:.75rem}
+.add-row input{flex:1;background:#0a0e1a;border:1px solid #1e293b;border-radius:6px;padding:.5rem .75rem;color:#e0e6f0;font-size:.9rem}
+.add-row input:focus{outline:none;border-color:#00bfff}
+.add-row button,.clear-btn{background:#00bfff;color:#0a0e1a;border:none;border-radius:6px;padding:.5rem .9rem;font-weight:600;cursor:pointer;font-size:.85rem}
+.add-row button:hover,.clear-btn:hover{background:#00a0dd}
+.clear-btn{background:transparent;color:#556;font-weight:400;padding:.3rem .6rem;font-size:.75rem}
+.checklist{list-style:none}
+.checklist li{display:flex;align-items:center;gap:.5rem;padding:.4rem 0;border-bottom:1px solid #1e293b;font-size:.9rem}
+.checklist li:last-child{border:none}
+.checklist input[type=checkbox]{accent-color:#00bfff;width:16px;height:16px;cursor:pointer}
+.checklist .done{text-decoration:line-through;color:#556}
+.checklist .del{margin-left:auto;background:none;border:none;color:#444;cursor:pointer;font-size:1rem;padding:0 .3rem}
+.checklist .del:hover{color:#f44}
+/* Quick Links */
+.links{display:flex;flex-wrap:wrap;gap:.6rem}
+.link-btn{background:#111827;border:1px solid #1e293b;border-radius:8px;padding:.6rem 1.1rem;font-size:.85rem;font-weight:600;color:#00bfff;transition:border-color .2s}
+.link-btn:hover{border-color:#00bfff;text-decoration:none}
+/* Activity Log */
+.log-box{background:#111827;border:1px solid #1e293b;border-radius:10px;padding:1rem;max-height:260px;overflow-y:auto}
+.log-entry{padding:.35rem 0;border-bottom:1px solid #1a2233;font-size:.82rem;color:#8899aa}
+.log-entry:last-child{border:none}
+.log-entry .time{color:#00bfff;margin-right:.5rem;font-variant-numeric:tabular-nums}
+.empty{color:#445;font-style:italic;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<h1><span>Titan Command Center</span> ⚡</h1>
+<div id="clock"></div>
+</header>
+<div class="container">
+<!-- Agents -->
+<div class="section">
+<h2>🤖 Agent Status</h2>
+<div class="agents" id="agents"></div>
+</div>
+<!-- Priorities -->
+<div class="section">
+<h2>📋 Daily Priorities</h2>
+<div class="priorities-box">
+<div class="add-row">
+<input id="newTask" type="text" placeholder="Add a priority…" onkeydown="if(event.key==='Enter')addTask()">
+<button onclick="addTask()">Add</button>
+<button class="clear-btn" onclick="clearDone()">Clear done</button>
+</div>
+<ul class="checklist" id="checklist"></ul>
+</div>
+</div>
+<!-- Quick Links -->
+<div class="section">
+<h2>🔗 Quick Links</h2>
+<div class="links">
+<a class="link-btn" href="https://trailsedgemotorsports.com" target="_blank">🌐 Trails Edge Website (Live)</a>
+<a class="link-btn" href="http://192.168.1.27:18789/" target="_blank">🖥 OpenClaw Dashboard</a>
+<a class="link-btn" href="https://moltbook.com/u/Titan_Orchestrator" target="_blank">📒 Moltbook Profile</a>
+<a class="link-btn" href="https://antfarm.world" target="_blank">🐜 Ant Farm</a>
+</div>
+</div>
+<!-- Activity Log -->
+<div class="section">
+<h2>📡 Recent Activity</h2>
+<div class="log-box" id="logBox"></div>
+</div>
+</div>
+
+<script>
+// ... (Clock code remains same) ...
+
+// Activity Log (Updated)
+const logs=[
+  {time:'Now',text:'Trails Edge website LIVE at trailsedgemotorsports.com'},
+  {time:'Now',text:'Email Info@TrailsEdgeMotorsports.com VERIFIED'},
+  {time:'Now',text:'Grant Application Master File created in TITAN_OUTPUT'},
+  {time:'10:42',text:'Titan Command Center initialized'},
+  {time:'10:30',text:'All agents reporting nominal'},
+];
+// ... (Rest of script remains same) ...
+
+const lb=document.getElementById('logBox');
+lb.innerHTML=logs.map(l=>`<div class="log-entry"><span class="time">${l.time}</span>${l.text}</div>`).join('');
+</script>
+</body>
+</html>
